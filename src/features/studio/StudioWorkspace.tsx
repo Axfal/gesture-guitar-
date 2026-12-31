@@ -132,53 +132,30 @@ export function StudioWorkspace({
         </div>
       )}
 
-      {/* Mobile Left-Side Vertical Quick-Action Rail (Undo, Clear, Mute) */}
-      {isCameraReady && (
+      {/* Mobile Left-Side Vertical Quick-Action Rail (Undo & Clear when strings exist) */}
+      {isCameraReady && stringCount > 0 && (
         <div className="absolute top-1/2 left-[max(0.625rem,env(safe-area-inset-left))] z-20 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/92 p-1.5 text-slate-700 shadow-xl shadow-slate-900/12 backdrop-blur-xl sm:hidden">
           <button
             type="button"
-            onClick={onToggleMute}
-            aria-label={audioStatus.muted ? 'Unmute' : 'Mute'}
-            title={audioStatus.muted ? 'Unmute' : 'Mute'}
-            className={`rounded-xl p-2 transition ${
-              audioStatus.muted
-                ? 'bg-rose-50 text-rose-600'
-                : 'bg-slate-50 text-indigo-600 hover:bg-slate-100'
-            }`}
+            onClick={undoLastString}
+            title="Undo last string"
+            aria-label="Undo last string"
+            className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
           >
-            {audioStatus.muted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
+            <RotateCcw className="h-4 w-4" />
           </button>
-
-          {stringCount > 0 && (
-            <>
-              <div className="h-px w-5 bg-slate-200" />
-              <button
-                type="button"
-                onClick={undoLastString}
-                title="Undo last string"
-                aria-label="Undo last string"
-                className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-              >
-                <RotateCcw className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  clearStrings();
-                  setInteractionMode('CREATE');
-                }}
-                title="Clear all strings"
-                aria-label="Clear all strings"
-                className="rounded-xl p-2 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              clearStrings();
+              setInteractionMode('CREATE');
+            }}
+            title="Clear all strings"
+            aria-label="Clear all strings"
+            className="rounded-xl p-2 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
         </div>
       )}
 
@@ -318,22 +295,22 @@ export function StudioWorkspace({
             )}
           </div>
 
-          {/* Desktop/Tablet Mute Button (hidden on mobile; moved to left vertical rail) */}
+          {/* Volume / Mute Button (always inside bottom bar for mobile, tablet & desktop) */}
           <button
             type="button"
             onClick={onToggleMute}
             aria-label={audioStatus.muted ? 'Unmute' : 'Mute'}
             title={audioStatus.muted ? 'Unmute' : 'Mute'}
-            className={`hidden shrink-0 rounded-xl border p-2 transition sm:block ${
+            className={`shrink-0 rounded-xl border p-1.5 transition sm:p-2 ${
               audioStatus.muted
                 ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
                 : 'border-slate-200 bg-slate-50 text-indigo-600 hover:bg-slate-100'
             }`}
           >
             {audioStatus.muted ? (
-              <VolumeX className="h-4 w-4" />
+              <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             ) : (
-              <Volume2 className="h-4 w-4" />
+              <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             )}
           </button>
         </div>
