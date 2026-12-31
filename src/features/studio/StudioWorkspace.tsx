@@ -86,7 +86,7 @@ export function StudioWorkspace({
   }, [toneMenuOpen]);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-slate-100 text-slate-900">
+    <main className="relative h-dvh w-screen overflow-hidden bg-slate-100 text-slate-900">
       <video
         ref={videoRef}
         playsInline
@@ -108,51 +108,53 @@ export function StudioWorkspace({
         <button
           type="button"
           onClick={onEnableAudio}
-          className="absolute top-14 left-1/2 z-30 -translate-x-1/2 animate-pulse rounded-full border border-amber-300 bg-amber-100/95 px-4 py-1.5 text-xs font-semibold text-amber-900 shadow-lg backdrop-blur-md transition hover:bg-amber-200"
+          className="absolute top-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] left-1/2 z-30 -translate-x-1/2 animate-pulse whitespace-nowrap rounded-full border border-amber-300 bg-amber-100/95 px-4 py-1.5 text-[11px] font-semibold text-amber-900 shadow-lg backdrop-blur-md transition hover:bg-amber-200 sm:text-xs"
         >
           Tap here to unlock Guitar Sound
         </button>
       )}
 
+      {/* Responsive Top Status Pill */}
       {isCameraReady && (
-        <div className="pointer-events-none absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/88 px-4 py-1.5 text-xs text-slate-800 shadow-lg shadow-slate-900/10 backdrop-blur-md">
+        <div className="pointer-events-none absolute top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200/90 bg-white/90 px-3 py-1.5 text-[11px] text-slate-800 shadow-lg shadow-slate-900/10 backdrop-blur-md sm:rounded-full sm:px-4 sm:text-xs">
           <span
-            className={`h-2.5 w-2.5 rounded-full ${
+            className={`h-2 w-2 shrink-0 rounded-full sm:h-2.5 sm:w-2.5 ${
               activeHandsCount > 0 ? 'bg-emerald-500' : 'bg-amber-500'
             }`}
           />
-          <span className="font-medium whitespace-nowrap">
+          <span className="truncate font-medium">
             {interactionMode === 'CREATE'
               ? stringCount === 0
-                ? 'Pinch thumb & index, drag across air, release to create a guitar string'
-                : `${stringCount} string${stringCount > 1 ? 's' : ''} • Swing fingers to play, pinch to add more`
+                ? 'Pinch thumb & index, drag, release to create string'
+                : `${stringCount} string${stringCount > 1 ? 's' : ''} • Swing to play or pinch to add`
               : lastTriggerSummary}
           </span>
         </div>
       )}
 
-      {/* Light-theme Bottom Floating Control Bar */}
+      {/* Responsive Single-Row Bottom Dock (overflow-visible so upward Tone menu never clips) */}
       {isCameraReady && (
-        <div className="absolute bottom-5 left-1/2 z-20 flex max-w-[95vw] -translate-x-1/2 flex-nowrap items-center gap-2 whitespace-nowrap rounded-2xl border border-slate-200/90 bg-white/92 px-2.5 py-2 text-xs text-slate-800 shadow-2xl shadow-slate-900/12 backdrop-blur-xl">
-          <div className="flex flex-nowrap items-center gap-1 rounded-xl bg-slate-100 p-1">
+        <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200/90 bg-white/92 p-1.5 text-[11px] text-slate-800 shadow-2xl shadow-slate-900/12 backdrop-blur-xl sm:gap-2 sm:px-2.5 sm:py-2 sm:text-xs">
+          <div className="flex flex-nowrap items-center gap-1 rounded-xl bg-slate-100 p-0.5 sm:p-1">
             <button
               type="button"
               onClick={() => setInteractionMode('CREATE')}
-              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-1.5 font-semibold transition ${
+              className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition sm:gap-1.5 sm:px-3.5 ${
                 interactionMode === 'CREATE'
                   ? 'bg-slate-900 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
               }`}
             >
               <Plus className="h-3.5 w-3.5 shrink-0" />
-              <span>Create Strings</span>
+              <span className="sm:hidden">Create</span>
+              <span className="hidden sm:inline">Create Strings</span>
             </button>
 
             <button
               type="button"
               disabled={stringCount === 0}
               onClick={() => setInteractionMode('PLAY')}
-              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-1.5 font-semibold transition ${
+              className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition sm:gap-1.5 sm:px-4 ${
                 interactionMode === 'PLAY'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40'
@@ -166,15 +168,15 @@ export function StudioWorkspace({
           {stringCount > 0 && (
             <>
               <div className="h-5 w-px shrink-0 bg-slate-200" />
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
                 <button
                   type="button"
                   onClick={undoLastString}
                   title="Undo last string"
                   aria-label="Undo last string"
-                  className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                  className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:p-2"
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
                 <button
                   type="button"
@@ -184,9 +186,9 @@ export function StudioWorkspace({
                   }}
                   title="Clear all strings"
                   aria-label="Clear all strings"
-                  className="rounded-lg p-2 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600 sm:p-2"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </button>
               </div>
             </>
@@ -201,14 +203,14 @@ export function StudioWorkspace({
               aria-label="Guitar Tone"
               aria-expanded={toneMenuOpen}
               onClick={() => setToneMenuOpen((open) => !open)}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-800 transition hover:border-indigo-300 hover:bg-white"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 font-semibold text-slate-800 transition hover:border-indigo-300 hover:bg-white sm:gap-2 sm:px-3"
             >
               <Music className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: activePreset.dotColor }}
               />
-              <span>{activePreset.label}</span>
+              <span className="max-w-[76px] truncate sm:max-w-none">{activePreset.label}</span>
               <ChevronUp
                 className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${
                   toneMenuOpen ? 'rotate-180' : ''
@@ -220,7 +222,7 @@ export function StudioWorkspace({
               <div
                 role="listbox"
                 aria-label="Guitar Presets"
-                className="absolute right-0 bottom-full z-40 mb-2.5 w-60 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl"
+                className="absolute right-0 bottom-full z-40 mb-2.5 max-h-[55dvh] w-56 overflow-y-auto rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-2xl shadow-slate-900/15 backdrop-blur-xl sm:w-64"
               >
                 <div className="px-2.5 py-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
                   Select Guitar Tone
@@ -270,41 +272,41 @@ export function StudioWorkspace({
             onClick={onToggleMute}
             aria-label={audioStatus.muted ? 'Unmute' : 'Mute'}
             title={audioStatus.muted ? 'Unmute' : 'Mute'}
-            className={`shrink-0 rounded-xl border p-2 transition ${
+            className={`shrink-0 rounded-xl border p-1.5 transition sm:p-2 ${
               audioStatus.muted
                 ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
                 : 'border-slate-200 bg-slate-50 text-indigo-600 hover:bg-slate-100'
             }`}
           >
             {audioStatus.muted ? (
-              <VolumeX className="h-4 w-4" />
+              <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             ) : (
-              <Volume2 className="h-4 w-4" />
+              <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             )}
           </button>
         </div>
       )}
 
-      {/* Light-Theme Camera Permission Alert Dialog */}
+      {/* Responsive Light-Theme Camera Permission Alert Dialog */}
       {!isCameraReady && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="camera-dialog-title"
-          className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/25 p-6 backdrop-blur-md"
+          className="fixed inset-0 z-30 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md sm:p-6"
         >
-          <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-2xl shadow-slate-900/15">
+          <div className="w-full max-w-[calc(100vw-2rem)] rounded-3xl border border-slate-200 bg-white p-5 text-center shadow-2xl shadow-slate-900/15 sm:max-w-md sm:p-7">
             <div
-              className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${
+              className={`mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${
                 isError
                   ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200'
                   : 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200'
               }`}
             >
               {isError ? (
-                <AlertCircle className="h-7 w-7" />
+                <AlertCircle className="h-6 w-6 sm:h-7 sm:w-7" />
               ) : (
-                <Camera className="h-7 w-7" />
+                <Camera className="h-6 w-6 sm:h-7 sm:w-7" />
               )}
             </div>
 
@@ -326,7 +328,7 @@ export function StudioWorkspace({
 
             <h1
               id="camera-dialog-title"
-              className="mt-3 text-xl font-bold tracking-tight text-slate-900"
+              className="mt-3 text-lg font-bold tracking-tight text-slate-900 sm:text-xl"
             >
               AIRSTRINGS — Camera Required
             </h1>
@@ -343,7 +345,7 @@ export function StudioWorkspace({
               type="button"
               disabled={isRequesting}
               onClick={onStartCamera}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-xs font-semibold text-white shadow-md transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-xs font-semibold text-white shadow-md transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:mt-6"
             >
               <Camera className="h-4 w-4" />
               <span>
@@ -356,7 +358,7 @@ export function StudioWorkspace({
             </button>
 
             <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
               <span>100% local in-browser processing — video never leaves your device.</span>
             </div>
           </div>
