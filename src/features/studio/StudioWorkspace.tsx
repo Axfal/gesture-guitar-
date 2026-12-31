@@ -132,14 +132,64 @@ export function StudioWorkspace({
         </div>
       )}
 
-      {/* Responsive Single-Row Bottom Dock (overflow-visible so upward Tone menu never clips) */}
+      {/* Mobile Left-Side Vertical Quick-Action Rail (Undo, Clear, Mute) */}
+      {isCameraReady && (
+        <div className="absolute top-1/2 left-[max(0.625rem,env(safe-area-inset-left))] z-20 flex -translate-y-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white/92 p-1.5 text-slate-700 shadow-xl shadow-slate-900/12 backdrop-blur-xl sm:hidden">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-label={audioStatus.muted ? 'Unmute' : 'Mute'}
+            title={audioStatus.muted ? 'Unmute' : 'Mute'}
+            className={`rounded-xl p-2 transition ${
+              audioStatus.muted
+                ? 'bg-rose-50 text-rose-600'
+                : 'bg-slate-50 text-indigo-600 hover:bg-slate-100'
+            }`}
+          >
+            {audioStatus.muted ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+          </button>
+
+          {stringCount > 0 && (
+            <>
+              <div className="h-px w-5 bg-slate-200" />
+              <button
+                type="button"
+                onClick={undoLastString}
+                title="Undo last string"
+                aria-label="Undo last string"
+                className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearStrings();
+                  setInteractionMode('CREATE');
+                }}
+                title="Clear all strings"
+                aria-label="Clear all strings"
+                className="rounded-xl p-2 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Responsive Bottom Dock: Ultra-compact on Mobile, Full Single-Row on Tablet/Desktop */}
       {isCameraReady && (
         <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-2xl border border-slate-200/90 bg-white/92 p-1.5 text-[11px] text-slate-800 shadow-2xl shadow-slate-900/12 backdrop-blur-xl sm:gap-2 sm:px-2.5 sm:py-2 sm:text-xs">
           <div className="flex flex-nowrap items-center gap-1 rounded-xl bg-slate-100 p-0.5 sm:p-1">
             <button
               type="button"
               onClick={() => setInteractionMode('CREATE')}
-              className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition sm:gap-1.5 sm:px-3.5 ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 font-semibold transition sm:px-3.5 ${
                 interactionMode === 'CREATE'
                   ? 'bg-slate-900 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-white/80 hover:text-slate-900'
@@ -154,7 +204,7 @@ export function StudioWorkspace({
               type="button"
               disabled={stringCount === 0}
               onClick={() => setInteractionMode('PLAY')}
-              className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition sm:gap-1.5 sm:px-4 ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition sm:px-4 ${
                 interactionMode === 'PLAY'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-slate-600 hover:bg-white/80 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40'
@@ -165,33 +215,32 @@ export function StudioWorkspace({
             </button>
           </div>
 
+          {/* Desktop/Tablet Undo & Clear (hidden on mobile; moved to left vertical rail) */}
           {stringCount > 0 && (
-            <>
-              <div className="h-5 w-px shrink-0 bg-slate-200" />
-              <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-                <button
-                  type="button"
-                  onClick={undoLastString}
-                  title="Undo last string"
-                  aria-label="Undo last string"
-                  className="rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:p-2"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearStrings();
-                    setInteractionMode('CREATE');
-                  }}
-                  title="Clear all strings"
-                  aria-label="Clear all strings"
-                  className="rounded-lg p-1.5 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600 sm:p-2"
-                >
-                  <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                </button>
-              </div>
-            </>
+            <div className="hidden shrink-0 items-center gap-1 sm:flex">
+              <div className="mr-1 h-5 w-px shrink-0 bg-slate-200" />
+              <button
+                type="button"
+                onClick={undoLastString}
+                title="Undo last string"
+                aria-label="Undo last string"
+                className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearStrings();
+                  setInteractionMode('CREATE');
+                }}
+                title="Clear all strings"
+                aria-label="Clear all strings"
+                className="rounded-lg p-2 text-slate-600 transition hover:bg-rose-50 hover:text-rose-600"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
           )}
 
           <div className="h-5 w-px shrink-0 bg-slate-200" />
@@ -203,14 +252,16 @@ export function StudioWorkspace({
               aria-label="Guitar Tone"
               aria-expanded={toneMenuOpen}
               onClick={() => setToneMenuOpen((open) => !open)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 font-semibold text-slate-800 transition hover:border-indigo-300 hover:bg-white sm:gap-2 sm:px-3"
+              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 font-semibold text-slate-800 transition hover:border-indigo-300 hover:bg-white sm:gap-2 sm:px-3"
             >
               <Music className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: activePreset.dotColor }}
               />
-              <span className="max-w-[76px] truncate sm:max-w-none">{activePreset.label}</span>
+              <span className="hidden max-w-[78px] truncate min-[400px]:inline sm:max-w-none">
+                {activePreset.label}
+              </span>
               <ChevronUp
                 className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${
                   toneMenuOpen ? 'rotate-180' : ''
@@ -267,21 +318,22 @@ export function StudioWorkspace({
             )}
           </div>
 
+          {/* Desktop/Tablet Mute Button (hidden on mobile; moved to left vertical rail) */}
           <button
             type="button"
             onClick={onToggleMute}
             aria-label={audioStatus.muted ? 'Unmute' : 'Mute'}
             title={audioStatus.muted ? 'Unmute' : 'Mute'}
-            className={`shrink-0 rounded-xl border p-1.5 transition sm:p-2 ${
+            className={`hidden shrink-0 rounded-xl border p-2 transition sm:block ${
               audioStatus.muted
                 ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
                 : 'border-slate-200 bg-slate-50 text-indigo-600 hover:bg-slate-100'
             }`}
           >
             {audioStatus.muted ? (
-              <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <VolumeX className="h-4 w-4" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Volume2 className="h-4 w-4" />
             )}
           </button>
         </div>
